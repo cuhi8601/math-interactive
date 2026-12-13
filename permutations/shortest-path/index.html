@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5. 走捷徑的解法｜高中數學互動教室</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body { font-family: 'Inter', 'Noto Sans TC', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.25rem; line-height: 1.15; }
+    .math-frac-num { border-bottom: 2px solid currentColor; padding: 0 0.45rem 0.15rem; font-weight: 700; }
+    .math-frac-den { padding: 0.15rem 0.45rem 0; font-weight: 700; }
+    .tile-pop { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .tile-pop:hover { transform: translateY(-2px); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">5</div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">走捷徑的兩種解法</h1>
+          <p class="text-xs text-slate-500">方法一：相同物排列（→ 與 ↑）× 方法二：加法原理（節點累加與障礙物考題）</p>
+        </div>
+      </div>
+      <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button id="grid-mode-1" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all">方法一：相同物</button>
+        <button id="grid-mode-2" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all">方法二：加法原理</button>
+        <button id="grid-mode-compare" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all">雙法對照</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <!-- Grid Size Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-md border border-sky-200">向右 (→) 格數</span>
+          <button id="cols-dec" class="w-7 h-7 rounded-lg border border-slate-300 font-bold hover:bg-slate-100 disabled:opacity-40">−</button>
+          <span id="cols-val" class="w-5 text-center font-extrabold text-slate-800">4</span>
+          <button id="cols-inc" class="w-7 h-7 rounded-lg border border-slate-300 font-bold hover:bg-slate-100 disabled:opacity-40">+</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">向上 (↑) 格數</span>
+          <button id="rows-dec" class="w-7 h-7 rounded-lg border border-slate-300 font-bold hover:bg-slate-100 disabled:opacity-40">−</button>
+          <span id="rows-val" class="w-5 text-center font-extrabold text-slate-800">3</span>
+          <button id="rows-inc" class="w-7 h-7 rounded-lg border border-slate-300 font-bold hover:bg-slate-100 disabled:opacity-40">+</button>
+        </div>
+      </div>
+      <div id="grid-canvas-badges" class="flex items-center gap-2"></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left SVG Canvas -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="mb-3">
+          <h2 id="grid-canvas-title" class="text-base font-bold text-slate-900"></h2>
+          <p id="grid-canvas-hint" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="w-full bg-slate-50 rounded-xl border border-slate-200 p-2 sm:p-4 flex items-center justify-center overflow-hidden">
+          <svg id="grid-svg" viewBox="0 0 600 440" class="w-full max-w-[600px] h-auto select-none"></svg>
+        </div>
+
+        <!-- Method 1 Sequence Bar -->
+        <div id="method1-sequence-panel" class="mt-4 pt-4 border-t border-slate-100 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-700">目前捷徑對應的排列（點兩張卡可交換步驟）：</span>
+            <div class="flex items-center gap-1.5">
+              <button id="m1-prev-path" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-slate-50">上一條</button>
+              <span id="m1-path-counter" class="text-xs font-bold text-slate-600 px-1"></span>
+              <button id="m1-next-path" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-slate-50">下一條</button>
+              <button id="m1-random-path" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100">隨機換一條</button>
+            </div>
+          </div>
+          <div id="m1-seq-tiles" class="flex flex-wrap gap-2 min-h-[48px] items-center"></div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="text-xs font-semibold text-slate-500">自己走走看：</span>
+            <button id="walk-right-btn" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1 disabled:opacity-40">
+              <span>往右 →</span><span id="rem-right-badge" class="bg-white/25 px-1.5 rounded text-[11px]"></span>
+            </button>
+            <button id="walk-up-btn" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 disabled:opacity-40">
+              <span>往上 ↑</span><span id="rem-up-badge" class="bg-white/25 px-1.5 rounded text-[11px]"></span>
+            </button>
+            <button id="walk-clear-btn" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-semibold">清空重走</button>
+          </div>
+        </div>
+
+        <!-- Method 2 Controls -->
+        <div id="method2-controls-panel" class="mt-4 pt-4 border-t border-slate-100 space-y-3 hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="m2-step-reset" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">從頭 (A=1)</button>
+              <button id="m2-step-prev" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">上一步</button>
+              <button id="m2-step-next" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">下一步累加 →</button>
+              <button id="m2-step-all" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">全部展開</button>
+            </div>
+            <span id="m2-wave-label" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200"></span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-rose-50/70 border border-rose-200 rounded-xl px-3.5 py-2.5">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="toggle-obstacle-mode" type="checkbox" class="w-4 h-4 accent-rose-600 rounded" />
+              <span class="text-xs font-bold text-rose-800">🚧 障礙物模式：點選交叉點設為「不可經過」</span>
+            </label>
+            <button id="clear-obstacles-btn" class="text-xs font-bold text-rose-700 hover:underline hidden">清除障礙物</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Explanation -->
+      <div class="lg:col-span-5 space-y-4">
+        <div id="card-method1-info" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-extrabold text-indigo-700">方法一：轉換成「相同物排列」</h3>
+          <p id="m1-step-count-text" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+          <div id="m1-formula-display" class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-center text-indigo-900"></div>
+          <div id="m1-obstacle-warning" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+            ⚠️ 地圖上有障礙物！直接套用相同物公式會多算經過障礙點的路徑，建議切換或對照「方法二（加法原理）」。
+          </div>
+        </div>
+
+        <div id="card-method2-info" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 hidden">
+          <h3 class="text-sm font-extrabold text-emerald-700">方法二：加法原理（節點累加）</h3>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-emerald-900 font-bold text-center text-xs sm:text-sm">
+            此點方法數 ＝ 左邊點的方法數 ＋ 下面點的方法數
+          </div>
+          <div id="m2-node-inspector" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2"></div>
+        </div>
+
+        <div id="card-compare-summary" class="bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-2xl p-5 shadow-sm space-y-2.5 hidden">
+          <h3 class="text-sm font-bold text-amber-300">老師重點整理：考試什麼時候用哪一招？</h3>
+          <div class="bg-white/10 rounded-xl p-3 text-xs leading-relaxed">
+            <div class="font-bold text-sky-300">✅ 方法一（相同物公式）適合：</div>
+            <div class="text-slate-200">完整長方形棋盤、格數很大、或題目要求「必經某一點」分兩段相乘時。</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3 text-xs leading-relaxed">
+            <div class="font-bold text-emerald-300">✅ 方法二（加法原理）適合：</div>
+            <div class="text-slate-200">棋盤缺角、有工地／積水障礙物或不規則道路網時，逐點相加零失誤！</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function factorial(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+    function comb(n, k) { return (k < 0 || k > n) ? 0 : Math.round(factorial(n) / (factorial(k) * factorial(n - k))); }
+    function generatePaths(m, n, limit = 500) {
+      const res = [];
+      function dfs(r, u, cur) {
+        if (res.length >= limit) return;
+        if (r === m && u === n) { res.push(cur.slice()); return; }
+        if (r < m) { cur.push('R'); dfs(r + 1, u, cur); cur.pop(); }
+        if (u < n) { cur.push('U'); dfs(r, u + 1, cur); cur.pop(); }
+      }
+      dfs(0, 0, []); return res;
+    }
+
+    const state = {
+      cols: 4, rows: 3, gridMode: 'compare',
+      seq: [], allPaths: [], currentPathIndex: 0, seqSelectedIdx: null,
+      obstacles: new Set(), obstacleMode: false, revealWave: 7, selectedNode: { x: 4, y: 3 }
+    };
+
+    function computeDP() {
+      const dp = Array.from({ length: state.cols + 1 }, () => Array(state.rows + 1).fill(0));
+      for (let x = 0; x <= state.cols; x++) {
+        for (let y = 0; y <= state.rows; y++) {
+          if (state.obstacles.has(`${x},${y}`)) dp[x][y] = 0;
+          else if (x === 0 && y === 0) dp[x][y] = 1;
+          else dp[x][y] = (x > 0 ? dp[x - 1][y] : 0) + (y > 0 ? dp[x][y - 1] : 0);
+        }
+      }
+      return dp;
+    }
+
+    function resetSize() {
+      state.obstacles.clear();
+      state.allPaths = generatePaths(state.cols, state.rows, 500);
+      state.currentPathIndex = Math.floor(state.allPaths.length / 2);
+      state.seq = state.allPaths[state.currentPathIndex] ? state.allPaths[state.currentPathIndex].slice() : [];
+      state.seqSelectedIdx = null;
+      state.revealWave = state.cols + state.rows;
+      state.selectedNode = { x: state.cols, y: state.rows };
+      render();
+    }
+
+    function syncPathIdx() {
+      const k = state.seq.join('');
+      const idx = state.allPaths.findIndex(p => p.join('') === k);
+      if (idx >= 0) state.currentPathIndex = idx;
+    }
+
+    function render() {
+      const m = state.cols, n = state.rows, totalSteps = m + n;
+      const totalClean = comb(totalSteps, m);
+      const dp = computeDP();
+      const dpAns = dp[m][n];
+      const hasObs = state.obstacles.size > 0;
+
+      document.getElementById('cols-val').textContent = m;
+      document.getElementById('rows-val').textContent = n;
+      document.getElementById('cols-dec').disabled = m <= 1;
+      document.getElementById('cols-inc').disabled = m >= 6;
+      document.getElementById('rows-dec').disabled = n <= 1;
+      document.getElementById('rows-inc').disabled = n >= 6;
+
+      const modeIds = { method1: 'grid-mode-1', method2: 'grid-mode-2', compare: 'grid-mode-compare' };
+      Object.entries(modeIds).forEach(([k, id]) => {
+        document.getElementById(id).className = state.gridMode === k
+          ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-emerald-700 shadow-sm transition-all'
+          : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+      });
+
+      const showM1 = state.gridMode !== 'method2';
+      const showM2 = state.gridMode !== 'method1';
+      document.getElementById('method1-sequence-panel').classList.toggle('hidden', !showM1);
+      document.getElementById('card-method1-info').classList.toggle('hidden', !showM1);
+      document.getElementById('method2-controls-panel').classList.toggle('hidden', !showM2);
+      document.getElementById('card-method2-info').classList.toggle('hidden', !showM2);
+      document.getElementById('card-compare-summary').classList.toggle('hidden', state.gridMode !== 'compare');
+
+      document.getElementById('grid-canvas-title').textContent =
+        state.gridMode === 'method1' ? `方法一：用「${m} 個 → 與 ${n} 個 ↑ 的排列」表示捷徑`
+        : state.gridMode === 'method2' ? '方法二：用「加法原理」逐點累加方法數'
+        : '雙法對照：上方路徑（相同物）× 節點數字（加法原理）';
+      document.getElementById('grid-canvas-hint').textContent =
+        state.obstacleMode && showM2 ? '🚧 障礙物模式：點選任意內部路口即可設為障礙物或取消！'
+        : showM2 ? '點選任意節點可查看「左邊 ＋ 下面」的來源箭頭！'
+        : '點選下方任意兩張步驟卡可互換，或按「往右 / 往上」自己走！';
+      document.getElementById('grid-canvas-badges').innerHTML =
+        `<span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">從 A 到 B 共 ${hasObs && showM2 ? dpAns : totalClean} 條捷徑</span>`;
+
+      renderSVG(dp, showM1, showM2);
+
+      if (showM1) {
+        document.getElementById('m1-step-count-text').innerHTML =
+          `走捷徑一定剛好走 <strong>${totalSteps} 步</strong>（<strong class="text-sky-700">${m} 個 →</strong> 與 <strong class="text-amber-600">${n} 個 ↑</strong>），每一種排列剛好對應一條捷徑！`;
+        document.getElementById('m1-formula-display').innerHTML = `
+          <div class="text-xl sm:text-2xl font-extrabold flex items-center justify-center flex-wrap gap-1.5">
+            <span class="math-frac"><span class="math-frac-num">${totalSteps}!</span><span class="math-frac-den">${m}! × ${n}!</span></span>
+            <span>=</span>
+            <span class="text-indigo-700">${totalClean} 種</span>
+          </div>
+          <div class="text-xs text-indigo-500 mt-1">（等於 C(${totalSteps}, ${m}) = ${totalClean}）</div>`;
+        document.getElementById('m1-obstacle-warning').classList.toggle('hidden', !hasObs);
+        document.getElementById('m1-path-counter').textContent =
+          state.seq.length === totalSteps ? `${state.currentPathIndex + 1} / ${totalClean}` : `行走中 (${state.seq.length}/${totalSteps})`;
+
+        const tilesEl = document.getElementById('m1-seq-tiles');
+        tilesEl.innerHTML = state.seq.length === 0
+          ? '<span class="text-xs text-slate-400 italic">點下方「往右」或「往上」開始走！</span>'
+          : state.seq.map((s, idx) => {
+              const isR = s === 'R';
+              const cls = isR ? 'bg-sky-100 border-sky-400 text-sky-800' : 'bg-amber-100 border-amber-400 text-amber-800';
+              const ring = state.seqSelectedIdx === idx ? 'ring-4 ring-indigo-400 scale-105' : 'hover:scale-105';
+              return `<button data-si="${idx}" class="tile-pop px-2.5 py-1.5 rounded-xl border-2 ${cls} font-extrabold text-sm flex flex-col items-center min-w-[40px] cursor-pointer ${ring}"><span>${isR ? '→' : '↑'}</span><span class="text-[10px]">${isR ? '右' : '上'}</span></button>`;
+            }).join('');
+        tilesEl.querySelectorAll('button[data-si]').forEach(b => b.addEventListener('click', () => {
+          const i = parseInt(b.dataset.si, 10);
+          if (state.seqSelectedIdx === null) state.seqSelectedIdx = i;
+          else if (state.seqSelectedIdx === i) state.seqSelectedIdx = null;
+          else { [state.seq[state.seqSelectedIdx], state.seq[i]] = [state.seq[i], state.seq[state.seqSelectedIdx]]; state.seqSelectedIdx = null; syncPathIdx(); }
+          render();
+        }));
+
+        const remR = m - state.seq.filter(s => s === 'R').length;
+        const remU = n - state.seq.filter(s => s === 'U').length;
+        document.getElementById('rem-right-badge').textContent = `剩 ${remR}`;
+        document.getElementById('rem-up-badge').textContent = `剩 ${remU}`;
+        document.getElementById('walk-right-btn').disabled = remR <= 0;
+        document.getElementById('walk-up-btn').disabled = remU <= 0;
+      }
+
+      if (showM2) {
+        document.getElementById('m2-wave-label').textContent = state.revealWave >= totalSteps ? '已展開全部' : `進度：第 ${state.revealWave} / ${totalSteps} 步`;
+        document.getElementById('m2-step-prev').disabled = state.revealWave <= 0;
+        document.getElementById('m2-step-next').disabled = state.revealWave >= totalSteps;
+        document.getElementById('toggle-obstacle-mode').checked = state.obstacleMode;
+        document.getElementById('clear-obstacles-btn').classList.toggle('hidden', !hasObs);
+
+        const { x, y } = state.selectedNode || { x: m, y: n };
+        const insp = document.getElementById('m2-node-inspector');
+        if (state.obstacles.has(`${x},${y}`)) {
+          insp.innerHTML = `<div class="text-sm font-bold text-rose-700">🚧 節點 (${x}, ${y}) 是障礙物 → 方法數 = 0</div>`;
+        } else if (x === 0 && y === 0) {
+          insp.innerHTML = `<div class="text-sm font-bold text-indigo-700">起點 A (0, 0) → 起始方法數 = 1</div>`;
+        } else if (x === 0 || y === 0) {
+          insp.innerHTML = `<div class="text-sm font-bold text-emerald-700">邊界點 (${x}, ${y}) → 方法數 = ${dp[x][y]}</div><p class="text-xs text-slate-600">邊界沒有岔路，只能一路直走過來。</p>`;
+        } else {
+          insp.innerHTML = `
+            <div class="text-xs font-bold text-slate-500">節點 (${x}, ${y}) 的加法分解：</div>
+            <div class="flex items-center justify-center gap-2 py-1.5 text-base font-extrabold flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 border border-sky-300">左邊 ${dp[x - 1][y]}</span>
+              <span>＋</span>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300">下面 ${dp[x][y - 1]}</span>
+              <span>＝</span>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white">${dp[x][y]} 種</span>
+            </div>`;
+        }
+      }
+    }
+
+    function renderSVG(dp, showM1, showM2) {
+      const svg = document.getElementById('grid-svg');
+      const m = state.cols, n = state.rows;
+      const padX = 68, padY = 56, cellW = (600 - padX * 2) / m, cellH = (440 - padY * 2) / n;
+      const toX = x => padX + x * cellW, toY = y => padY + (n - y) * cellH;
+      let out = `<defs>
+        <marker id="al" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#0284c7"/></marker>
+        <marker id="ad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#d97706"/></marker>
+      </defs>`;
+      for (let x = 0; x <= m; x++) out += `<line x1="${toX(x)}" y1="${toY(0)}" x2="${toX(x)}" y2="${toY(n)}" stroke="#cbd5e1" stroke-width="2.5"/>`;
+      for (let y = 0; y <= n; y++) out += `<line x1="${toX(0)}" y1="${toY(y)}" x2="${toX(m)}" y2="${toY(y)}" stroke="#cbd5e1" stroke-width="2.5"/>`;
+
+      if (showM1 && state.seq.length) {
+        let cx = 0, cy = 0;
+        state.seq.forEach((s, idx) => {
+          const nx = s === 'R' ? cx + 1 : cx, ny = s === 'U' ? cy + 1 : cy;
+          const col = s === 'R' ? '#0284c7' : '#f59e0b';
+          out += `<line x1="${toX(cx)}" y1="${toY(cy)}" x2="${toX(nx)}" y2="${toY(ny)}" stroke="${col}" stroke-width="${state.seqSelectedIdx === idx ? 9 : 6}" stroke-linecap="round"/>`;
+          const mx = (toX(cx) + toX(nx)) / 2, my = (toY(cy) + toY(ny)) / 2;
+          out += `<circle cx="${mx}" cy="${my}" r="10" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${mx}" y="${my + 3.5}" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">${s === 'R' ? '→' : '↑'}</text>`;
+          cx = nx; cy = ny;
+        });
+      }
+
+      if (showM2 && state.selectedNode) {
+        const { x: sx, y: sy } = state.selectedNode;
+        if (sx + sy <= state.revealWave && !state.obstacles.has(`${sx},${sy}`)) {
+          if (sx > 0 && !state.obstacles.has(`${sx - 1},${sy}`)) out += `<line x1="${toX(sx - 1) + 18}" y1="${toY(sy)}" x2="${toX(sx) - 22}" y2="${toY(sy)}" stroke="#0284c7" stroke-width="4" marker-end="url(#al)"/>`;
+          if (sy > 0 && !state.obstacles.has(`${sx},${sy - 1}`)) out += `<line x1="${toX(sx)}" y1="${toY(sy - 1) - 18}" x2="${toX(sx)}" y2="${toY(sy) + 22}" stroke="#d97706" stroke-width="4" marker-end="url(#ad)"/>`;
+        }
+      }
+
+      for (let x = 0; x <= m; x++) {
+        for (let y = 0; y <= n; y++) {
+          const px = toX(x), py = toY(y), k = `${x},${y}`;
+          const isStart = x === 0 && y === 0, isEnd = x === m && y === n;
+          if (showM2) {
+            if (state.obstacles.has(k)) {
+              out += `<g class="gn cursor-pointer" data-x="${x}" data-y="${y}"><circle cx="${px}" cy="${py}" r="18" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="4 2"/><text x="${px}" y="${py + 5}" text-anchor="middle" fill="#be123c" font-size="14" font-weight="900">✕</text></g>`;
+            } else if (x + y <= state.revealWave) {
+              const v = dp[x][y];
+              const isSel = state.selectedNode && state.selectedNode.x === x && state.selectedNode.y === y;
+              const fill = isStart ? '#4f46e5' : isEnd ? '#059669' : isSel ? '#ecfdf5' : '#ffffff';
+              const tFill = (isStart || isEnd) ? '#ffffff' : '#065f46';
+              out += `<g class="gn cursor-pointer" data-x="${x}" data-y="${y}">${isSel ? `<circle cx="${px}" cy="${py}" r="22" fill="none" stroke="#10b981" stroke-width="2.5" opacity="0.6"/>` : ''}<circle cx="${px}" cy="${py}" r="17" fill="${fill}" stroke="#10b981" stroke-width="${isSel ? 3 : 2}"/><text x="${px}" y="${py + 5}" text-anchor="middle" fill="${tFill}" font-size="${v >= 100 ? 11 : 13}" font-weight="800">${v}</text></g>`;
+            } else {
+              out += `<g class="gn cursor-pointer" data-x="${x}" data-y="${y}"><circle cx="${px}" cy="${py}" r="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/><text x="${px}" y="${py + 4}" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">?</text></g>`;
+            }
+          } else {
+            out += isStart || isEnd
+              ? `<circle cx="${px}" cy="${py}" r="12" fill="${isStart ? '#4f46e5' : '#059669'}" stroke="#fff" stroke-width="2.5"/>`
+              : `<circle cx="${px}" cy="${py}" r="4.5" fill="#94a3b8"/>`;
+          }
+        }
+      }
+      out += `<text x="${toX(0) - 28}" y="${toY(0) + 6}" text-anchor="middle" fill="#312e81" font-size="16" font-weight="900">A</text><text x="${toX(m) + 28}" y="${toY(n) + 6}" text-anchor="middle" fill="#065f46" font-size="16" font-weight="900">B</text>`;
+      svg.innerHTML = out;
+
+      if (showM2) {
+        svg.querySelectorAll('.gn').forEach(node => node.addEventListener('click', () => {
+          const x = parseInt(node.dataset.x, 10), y = parseInt(node.dataset.y, 10);
+          if (state.obstacleMode) {
+            if ((x === 0 && y === 0) || (x === state.cols && y === state.rows)) return;
+            const k = `${x},${y}`;
+            if (state.obstacles.has(k)) state.obstacles.delete(k); else state.obstacles.add(k);
+          } else if (x + y > state.revealWave) {
+            state.revealWave = x + y;
+          }
+          state.selectedNode = { x, y };
+          render();
+        }));
+      }
+    }
+
+    document.getElementById('grid-mode-1').addEventListener('click', () => { state.gridMode = 'method1'; render(); });
+    document.getElementById('grid-mode-2').addEventListener('click', () => { state.gridMode = 'method2'; render(); });
+    document.getElementById('grid-mode-compare').addEventListener('click', () => { state.gridMode = 'compare'; render(); });
+    document.getElementById('cols-dec').addEventListener('click', () => { if (state.cols > 1) { state.cols--; resetSize(); } });
+    document.getElementById('cols-inc').addEventListener('click', () => { if (state.cols < 6) { state.cols++; resetSize(); } });
+    document.getElementById('rows-dec').addEventListener('click', () => { if (state.rows > 1) { state.rows--; resetSize(); } });
+    document.getElementById('rows-inc').addEventListener('click', () => { if (state.rows < 6) { state.rows++; resetSize(); } });
+    document.getElementById('m1-prev-path').addEventListener('click', () => { if (!state.allPaths.length) return; state.currentPathIndex = (state.currentPathIndex - 1 + state.allPaths.length) % state.allPaths.length; state.seq = state.allPaths[state.currentPathIndex].slice(); render(); });
+    document.getElementById('m1-next-path').addEventListener('click', () => { if (!state.allPaths.length) return; state.currentPathIndex = (state.currentPathIndex + 1) % state.allPaths.length; state.seq = state.allPaths[state.currentPathIndex].slice(); render(); });
+    document.getElementById('m1-random-path').addEventListener('click', () => {
+      const a = Array(state.cols).fill('R').concat(Array(state.rows).fill('U'));
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      state.seq = a; syncPathIdx(); render();
+    });
+    document.getElementById('walk-right-btn').addEventListener('click', () => { if (state.seq.filter(s => s === 'R').length < state.cols) { state.seq.push('R'); render(); } });
+    document.getElementById('walk-up-btn').addEventListener('click', () => { if (state.seq.filter(s => s === 'U').length < state.rows) { state.seq.push('U'); render(); } });
+    document.getElementById('walk-clear-btn').addEventListener('click', () => { state.seq = []; render(); });
+    document.getElementById('m2-step-reset').addEventListener('click', () => { state.revealWave = 0; state.selectedNode = { x: 0, y: 0 }; render(); });
+    document.getElementById('m2-step-prev').addEventListener('click', () => { if (state.revealWave > 0) { state.revealWave--; render(); } });
+    document.getElementById('m2-step-next').addEventListener('click', () => { if (state.revealWave < state.cols + state.rows) { state.revealWave++; render(); } });
+    document.getElementById('m2-step-all').addEventListener('click', () => { state.revealWave = state.cols + state.rows; state.selectedNode = { x: state.cols, y: state.rows }; render(); });
+    document.getElementById('toggle-obstacle-mode').addEventListener('change', e => { state.obstacleMode = e.target.checked; render(); });
+    document.getElementById('clear-obstacles-btn').addEventListener('click', () => { state.obstacles.clear(); render(); });
+
+    window.addEventListener('DOMContentLoaded', () => { if (window.lucide) window.lucide.createIcons(); resetSize(); });
+  </script>
+</body>
+</html>
