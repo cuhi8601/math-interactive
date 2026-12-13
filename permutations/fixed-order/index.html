@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6. 順序不變視為相同物｜高中數學互動教室</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body { font-family: 'Inter', 'Noto Sans TC', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.25rem; line-height: 1.15; }
+    .math-frac-num { border-bottom: 2px solid currentColor; padding: 0 0.45rem 0.15rem; font-weight: 700; }
+    .math-frac-den { padding: 0.15rem 0.45rem 0; font-weight: 700; }
+    .tile-pop { transition: transform 0.18s ease, all 0.25s ease; }
+    .tile-pop:hover { transform: translateY(-2px); }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">6</div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">順序不變視為相同物</h1>
+          <p class="text-xs text-slate-500">用「空格對號入座」與「篩選除以重複倍數」雙視角，徹底懂為什麼固定順序直接除以 k!</p>
+        </div>
+      </div>
+      <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button id="view-slot" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">視角一：空格自動對號入座</button>
+        <button id="view-filter" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">視角二：從全部 n! 篩選</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Top Controls & Formula -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800 mb-2.5">1. 選擇經典例題（順序固定，不一定要相鄰）</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button data-case="0" class="case-btn text-left p-3 rounded-xl border-2 transition-all">
+              <div class="text-xs font-extrabold text-purple-700">例題 A（4 物，2 個固定順序）</div>
+              <div class="text-xs text-slate-600 mt-0.5">A, B, C, D 排一列，規定 <strong>A 必須在 B 左邊</strong></div>
+            </button>
+            <button data-case="1" class="case-btn text-left p-3 rounded-xl border-2 transition-all">
+              <div class="text-xs font-extrabold text-purple-700">例題 B（4 物，3 個固定順序）</div>
+              <div class="text-xs text-slate-600 mt-0.5">A, B, C, D 排一列，規定 <strong>A → B → C 依序出現</strong></div>
+            </button>
+            <button data-case="2" class="case-btn text-left p-3 rounded-xl border-2 transition-all">
+              <div class="text-xs font-extrabold text-purple-700">例題 C（5 物，3 個固定順序）</div>
+              <div class="text-xs text-slate-600 mt-0.5">A, B, C, D, E 排一列，規定 <strong>A → B → C 依序出現</strong></div>
+            </button>
+            <button data-case="3" class="case-btn text-left p-3 rounded-xl border-2 transition-all">
+              <div class="text-xs font-extrabold text-purple-700">例題 D（4 物，兩組各自固定）</div>
+              <div class="text-xs text-slate-600 mt-0.5">A, B, C, D 排一列，規定 <strong>A 在 B 左</strong> 且 <strong>C 在 D 左</strong></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Sandbox -->
+        <div class="pt-3 border-t border-slate-100 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="wand-2" class="w-4 h-4 text-purple-600"></i>
+                動手體驗「先當相同空格 □，再自動對號入座」
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">點任意兩張牌互換位置，再切換「蓋住變 □ / 揭曉填入順序」看看！</p>
+            </div>
+            <button id="toggle-reveal-btn" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm transition-colors"></button>
+          </div>
+          <div id="sandbox-row" class="bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-center gap-3 min-h-[84px]"></div>
+        </div>
+      </div>
+
+      <!-- Right Formula Card -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-purple-600 to-fuchsia-700 text-white rounded-2xl p-5 shadow-md flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">視為相同物公式</span>
+            <span id="case-badge" class="text-xs font-semibold bg-black/20 px-2.5 py-1 rounded-full"></span>
+          </div>
+          <div id="formula-box" class="bg-white/15 backdrop-blur-sm rounded-xl p-4 text-center border border-white/20"></div>
+        </div>
+        <div id="concept-explain" class="mt-4 bg-black/20 rounded-xl p-3.5 text-sm leading-relaxed text-purple-50"></div>
+      </div>
+    </div>
+
+    <!-- Main Visualization Board -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+        <div>
+          <h3 id="board-title" class="text-base font-bold text-slate-900"></h3>
+          <p id="board-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <span id="board-badge" class="text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 px-3 py-1 rounded-full"></span>
+      </div>
+      <div id="board-content" class="max-h-[480px] overflow-y-auto custom-scroll pr-1"></div>
+    </div>
+  </main>
+
+  <script>
+    function factorial(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+    function getPerms(arr) {
+      if (arr.length <= 1) return [arr.slice()];
+      const out = [];
+      for (let i = 0; i < arr.length; i++) {
+        const sub = getPerms(arr.slice(0, i).concat(arr.slice(i + 1)));
+        for (let j = 0; j < sub.length; j++) out.push([arr[i]].concat(sub[j]));
+      }
+      return out;
+    }
+
+    const CASES = [
+      {
+        items: ['A', 'B', 'C', 'D'],
+        groups: [{ symbol: '□', members: ['A', 'B'], color: 'purple' }],
+        ruleText: 'A 必須在 B 左邊（不一定要相鄰）'
+      },
+      {
+        items: ['A', 'B', 'C', 'D'],
+        groups: [{ symbol: '□', members: ['A', 'B', 'C'], color: 'purple' }],
+        ruleText: 'A → B → C 依序出現（不一定要相鄰）'
+      },
+      {
+        items: ['A', 'B', 'C', 'D', 'E'],
+        groups: [{ symbol: '□', members: ['A', 'B', 'C'], color: 'purple' }],
+        ruleText: 'A → B → C 依序出現（不一定要相鄰）'
+      },
+      {
+        items: ['A', 'B', 'C', 'D'],
+        groups: [
+          { symbol: '□', members: ['A', 'B'], color: 'purple' },
+          { symbol: '○', members: ['C', 'D'], color: 'teal' }
+        ],
+        ruleText: 'A 在 B 左邊，且 C 在 D 左邊'
+      }
+    ];
+
+    const state = {
+      caseIdx: 1,
+      viewMode: 'slot', // 'slot' | 'filter'
+      revealed: false,
+      sandboxPattern: [], // array of symbols or free letters
+      sandboxSel: null
+    };
+
+    function getGroupForChar(cObj, ch) {
+      return cObj.groups.find(g => g.members.includes(ch)) || null;
+    }
+
+    function patternToResolved(cObj, pattern) {
+      const cursors = {};
+      cObj.groups.forEach(g => cursors[g.symbol] = 0);
+      return pattern.map(tok => {
+        const grp = cObj.groups.find(g => g.symbol === tok);
+        if (grp) {
+          const ch = grp.members[cursors[tok]++];
+          return { ch, symbol: tok, color: grp.color, isRestricted: true };
+        }
+        return { ch: tok, symbol: tok, color: 'slate', isRestricted: false };
+      });
+    }
+
+    function initCase(idx) {
+      state.caseIdx = idx;
+      const cObj = CASES[idx];
+      // Build an interesting initial pattern
+      const pat = cObj.items.map(ch => {
+        const g = getGroupForChar(cObj, ch);
+        return g ? g.symbol : ch;
+      });
+      // Shuffle once nicely so restricted slots are separated
+      if (pat.length >= 4) {
+        [pat[1], pat[pat.length - 1]] = [pat[pat.length - 1], pat[1]];
+      }
+      state.sandboxPattern = pat;
+      state.sandboxSel = null;
+      state.revealed = false;
+      render();
+    }
+
+    function isValidPerm(cObj, perm) {
+      return cObj.groups.every(g => {
+        let prev = -1;
+        for (const m of g.members) {
+          const pos = perm.indexOf(m);
+          if (pos < prev) return false;
+          prev = pos;
+        }
+        return true;
+      });
+    }
+
+    function getTileClasses(color, revealed) {
+      if (color === 'purple') return revealed ? 'bg-purple-600 border-purple-700 text-white' : 'bg-purple-100 border-purple-400 text-purple-800 border-dashed';
+      if (color === 'teal') return revealed ? 'bg-teal-600 border-teal-700 text-white' : 'bg-teal-100 border-teal-400 text-teal-800 border-dashed';
+      return 'bg-white border-slate-300 text-slate-800';
+    }
+
+    function render() {
+      const cObj = CASES[state.caseIdx];
+      const n = cObj.items.length;
+      const totalFact = factorial(n);
+      const denomParts = cObj.groups.map(g => `${g.members.length}!`);
+      const denomVal = cObj.groups.reduce((acc, g) => acc * factorial(g.members.length), 1);
+      const validCount = totalFact / denomVal;
+
+      // View mode buttons
+      document.getElementById('view-slot').className = state.viewMode === 'slot'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-purple-700 shadow-sm transition-all'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all';
+      document.getElementById('view-filter').className = state.viewMode === 'filter'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-purple-700 shadow-sm transition-all'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all';
+
+      // Case buttons
+      document.querySelectorAll('.case-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.case, 10) === state.caseIdx;
+        btn.className = active
+          ? 'case-btn text-left p-3 rounded-xl border-2 border-purple-600 bg-purple-50 shadow-sm transition-all'
+          : 'case-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-purple-300 transition-all';
+      });
+
+      // Formula Card
+      document.getElementById('case-badge').textContent = `共 ${n} 物，答案 ${validCount} 種`;
+      document.getElementById('formula-box').innerHTML = `
+        <div class="text-xs text-purple-100 mb-1.5">${cObj.ruleText}</div>
+        <div class="text-2xl sm:text-3xl font-extrabold flex items-center justify-center flex-wrap gap-1.5">
+          <span class="math-frac">
+            <span class="math-frac-num">${n}!</span>
+            <span class="math-frac-den text-amber-300">${denomParts.join(' × ')}</span>
+          </span>
+          <span>=</span>
+          <span class="math-frac">
+            <span class="math-frac-num">${totalFact}</span>
+            <span class="math-frac-den text-amber-300">${denomVal}</span>
+          </span>
+          <span>=</span>
+          <span class="text-emerald-300">${validCount} 種</span>
+        </div>
+      `;
+
+      document.getElementById('concept-explain').innerHTML = state.viewMode === 'slot'
+        ? `<strong>視角一（空格對號入座）：</strong>先把順序固定的字母全部換成相同空格（例如 ${cObj.groups.map(g => g.members.join('、') + ' → ' + g.symbol).join('；')}），做「相同物排列」得到 <strong>${validCount} 種</strong>。只要位置排好，裡面怎麼填只有 <strong>唯一 1 種</strong>合法順序！`
+        : `<strong>視角二（從全部篩選）：</strong>先不管順序排全部 <strong>${n}! = ${totalFact}</strong> 種；固定其他字母的位置時，每 <strong>${denomVal}</strong> 種內部順序中，剛好只有 <strong>1 種</strong>符合規定，所以直接除以 ${denomParts.join('×')}！`;
+
+      // Sandbox
+      const toggleBtn = document.getElementById('toggle-reveal-btn');
+      toggleBtn.textContent = state.revealed ? '🙈 蓋回相同空格 (□)' : '✨ 依規定順序自動填入！';
+
+      const resolved = patternToResolved(cObj, state.sandboxPattern);
+      const sbRow = document.getElementById('sandbox-row');
+      sbRow.innerHTML = resolved.map((item, idx) => {
+        const cls = getTileClasses(item.color, state.revealed);
+        const ring = state.sandboxSel === idx ? 'ring-4 ring-amber-400 scale-105' : 'hover:scale-105';
+        const display = item.isRestricted ? (state.revealed ? item.ch : item.symbol) : item.ch;
+        const subLbl = item.isRestricted ? (state.revealed ? '已對號入座' : '相同空格') : '自由移動';
+        return `
+          <button data-sb="${idx}" class="tile-pop w-16 h-16 rounded-xl border-2 ${cls} font-extrabold flex flex-col items-center justify-center shadow-sm cursor-pointer ${ring}">
+            <span class="text-xl leading-none">${display}</span>
+            <span class="text-[10px] font-semibold mt-1 opacity-80">${subLbl}</span>
+          </button>
+        `;
+      }).join('');
+
+      sbRow.querySelectorAll('button[data-sb]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.sb, 10);
+          if (state.sandboxSel === null) {
+            state.sandboxSel = idx;
+          } else if (state.sandboxSel === idx) {
+            state.sandboxSel = null;
+          } else {
+            [state.sandboxPattern[state.sandboxSel], state.sandboxPattern[idx]] = [state.sandboxPattern[idx], state.sandboxPattern[state.sandboxSel]];
+            state.sandboxSel = null;
+          }
+          render();
+        });
+      });
+
+      // Main Board
+      const allPerms = getPerms(cObj.items);
+      const bTitle = document.getElementById('board-title');
+      const bSub = document.getElementById('board-subtitle');
+      const bBadge = document.getElementById('board-badge');
+      const bContent = document.getElementById('board-content');
+
+      // Group all n! permutations by their mask pattern
+      const patternGroups = new Map();
+      allPerms.forEach(p => {
+        const pat = p.map(ch => {
+          const g = getGroupForChar(cObj, ch);
+          return g ? g.symbol : ch;
+        });
+        const key = pat.join('');
+        if (!patternGroups.has(key)) patternGroups.set(key, { pat, perms: [] });
+        patternGroups.get(key).perms.push(p);
+      });
+
+      if (state.viewMode === 'slot') {
+        bTitle.textContent = `視角一：共 ${validCount} 種「相同物空格排列」→ 每種唯一對應 1 種合法排法`;
+        bSub.textContent = '左邊是把固定順序字母當作相同空格 □ 的排法，右邊是從左到右唯一填入後的結果（點任一張卡可套用到上方操作台）。';
+        bBadge.textContent = `1 對 1 對應（共 ${validCount} 種）`;
+
+        bContent.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">` +
+          Array.from(patternGroups.values()).map((entry, idx) => {
+            const resItems = patternToResolved(cObj, entry.pat);
+            const leftHtml = resItems.map(it => {
+              const cls = getTileClasses(it.color, false);
+              return `<span class="w-7 h-7 rounded-md border ${cls} text-xs font-extrabold inline-flex items-center justify-center">${it.isRestricted ? it.symbol : it.ch}</span>`;
+            }).join('');
+            const rightHtml = resItems.map(it => {
+              const cls = getTileClasses(it.color, true);
+              return `<span class="w-7 h-7 rounded-md border ${cls} text-xs font-extrabold inline-flex items-center justify-center">${it.ch}</span>`;
+            }).join('');
+            return `
+              <button data-pat="${entry.pat.join(',')}" class="text-left p-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-purple-400 hover:bg-purple-50/40 transition-all flex items-center justify-between gap-2 cursor-pointer">
+                <span class="text-[11px] font-bold text-slate-400">#${idx + 1}</span>
+                <div class="flex items-center gap-1">${leftHtml}</div>
+                <span class="text-purple-500 font-extrabold text-sm">→</span>
+                <div class="flex items-center gap-1">${rightHtml}</div>
+              </button>
+            `;
+          }).join('') + `</div>`;
+
+        bContent.querySelectorAll('button[data-pat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.sandboxPattern = btn.dataset.pat.split(',');
+            state.sandboxSel = null;
+            render();
+          });
+        });
+      } else {
+        bTitle.textContent = `視角二：將全部 ${totalFact} 種排法分組，每 ${denomVal} 種裡剛好只有 1 種合法（✅）`;
+        bSub.textContent = '同一組卡片中，自由字母的位置相同，只有順序限制組的內部順序不同——永遠只有唯一 1 種過關！';
+        bBadge.textContent = `${totalFact} ÷ ${denomVal} = ${validCount} 種`;
+
+        bContent.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">` +
+          Array.from(patternGroups.values()).map((entry, idx) => {
+            const permsHtml = entry.perms.map(p => {
+              const ok = isValidPerm(cObj, p);
+              return ok
+                ? `<span class="px-2 py-1 rounded-lg bg-emerald-100 border-2 border-emerald-500 text-emerald-900 text-xs font-extrabold">✅ ${p.join('')}</span>`
+                : `<span class="px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-400 text-xs font-semibold line-through">${p.join('')}</span>`;
+            }).join('');
+            return `
+              <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+                <div class="flex items-center justify-between pb-1.5 border-b border-slate-100">
+                  <span class="text-xs font-extrabold text-purple-700">第 ${idx + 1} 組位置 (${entry.pat.join('')})</span>
+                  <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">${denomVal} 取 1</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">${permsHtml}</div>
+              </div>
+            `;
+          }).join('') + `</div>`;
+      }
+    }
+
+    document.querySelectorAll('.case-btn').forEach(btn => {
+      btn.addEventListener('click', () => initCase(parseInt(btn.dataset.case, 10)));
+    });
+    document.getElementById('view-slot').addEventListener('click', () => { state.viewMode = 'slot'; render(); });
+    document.getElementById('view-filter').addEventListener('click', () => { state.viewMode = 'filter'; render(); });
+    document.getElementById('toggle-reveal-btn').addEventListener('click', () => { state.revealed = !state.revealed; render(); });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) window.lucide.createIcons();
+      initCase(1);
+    });
+  </script>
+</body>
+</html>
