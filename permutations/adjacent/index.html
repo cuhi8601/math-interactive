@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2. 有相鄰物的直線排列｜高中數學互動教室</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body { font-family: 'Inter', 'Noto Sans TC', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tile-pop { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .tile-pop:hover { transform: translateY(-2px); }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">2</div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">有相鄰物的直線排列（捆綁法）</h1>
+          <p class="text-xs text-slate-500">兩步驟看懂「先綁成一體外部排 × 再打開袋子內部排」</p>
+        </div>
+      </div>
+      <span class="text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-full">
+        口訣：相鄰綁一起，記得乘內部！
+      </span>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left Controls -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 mb-2">總共有幾個不同物件 (n)</div>
+            <div class="flex items-center justify-between">
+              <button id="n-dec" class="w-9 h-9 rounded-lg border border-slate-300 bg-white font-extrabold text-lg hover:bg-slate-100 disabled:opacity-40">−</button>
+              <div class="text-center">
+                <span id="n-val" class="text-2xl font-extrabold text-slate-800">5</span>
+                <span class="text-xs text-slate-500 block">個不同物件</span>
+              </div>
+              <button id="n-inc" class="w-9 h-9 rounded-lg border border-slate-300 bg-white font-extrabold text-lg hover:bg-slate-100 disabled:opacity-40">+</button>
+            </div>
+          </div>
+
+          <div class="bg-amber-50/70 rounded-xl p-3.5 border border-amber-200">
+            <div class="text-xs font-bold text-amber-800 mb-2">指定幾個必須完全相鄰 (k)</div>
+            <div class="flex items-center justify-between">
+              <button id="k-dec" class="w-9 h-9 rounded-lg border border-amber-300 bg-white font-extrabold text-lg hover:bg-amber-100 disabled:opacity-40">−</button>
+              <div class="text-center">
+                <span id="k-val" class="text-2xl font-extrabold text-amber-700">2</span>
+                <span class="text-xs text-amber-700 block">個綁成一大包</span>
+              </div>
+              <button id="k-inc" class="w-9 h-9 rounded-lg border border-amber-300 bg-white font-extrabold text-lg hover:bg-amber-100 disabled:opacity-40">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Step Switcher -->
+        <div class="pt-3 border-t border-slate-100">
+          <div class="text-sm font-bold text-slate-800 mb-2.5">三步驟拆解「捆綁法」</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="step-1" class="text-left p-3 rounded-xl border-2 transition-all">
+              <div class="text-[11px] font-bold opacity-75">Step 1</div>
+              <div class="text-sm font-bold">綁成一大包</div>
+              <div id="step1-sub" class="text-xs mt-1 opacity-85"></div>
+            </button>
+            <button id="step-2" class="text-left p-3 rounded-xl border-2 transition-all">
+              <div class="text-[11px] font-bold opacity-75">Step 2</div>
+              <div class="text-sm font-bold">外部一起排列</div>
+              <div id="step2-sub" class="text-xs mt-1 opacity-85"></div>
+            </button>
+            <button id="step-3" class="text-left p-3 rounded-xl border-2 transition-all">
+              <div class="text-[11px] font-bold opacity-75">Step 3</div>
+              <div class="text-sm font-bold">袋內互換順序</div>
+              <div id="step3-sub" class="text-xs mt-1 opacity-85"></div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Formula Banner -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-5 shadow-md flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">捆綁法公式</span>
+            <span id="bundle-summary" class="text-xs font-semibold bg-black/20 px-2.5 py-1 rounded-full"></span>
+          </div>
+          <div id="formula-box" class="bg-white/15 backdrop-blur-sm rounded-xl p-4 text-center border border-white/20"></div>
+        </div>
+        <div id="step-explain" class="mt-4 bg-black/20 rounded-xl p-3.5 text-sm leading-relaxed text-amber-50"></div>
+      </div>
+    </div>
+
+    <!-- Interactive Bundle Playground -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="package" class="w-4 h-4 text-amber-600"></i>
+            互動捆綁操作台：體會「大包移動」與「袋內互換」互不干擾！
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">你可以點按鈕把整包往左/右移動，也可以單獨改變袋子裡面的順序。</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="move-bundle-left" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold disabled:opacity-40">← 整包往左移</button>
+          <button id="move-bundle-right" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold disabled:opacity-40">整包往右移 →</button>
+          <button id="rotate-inside" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">🔄 袋內交換順序</button>
+          <button id="shuffle-outer" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold">隨機外部重排</button>
+        </div>
+      </div>
+
+      <div id="playground-stage" class="min-h-[110px] bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-center gap-3"></div>
+    </div>
+
+    <!-- Grouped Enumeration -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+        <div>
+          <h3 id="enum-title" class="text-base font-bold text-slate-900"></h3>
+          <p id="enum-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <span id="enum-badge" class="text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full"></span>
+      </div>
+      <div id="enum-grid" class="max-h-[440px] overflow-y-auto custom-scroll pr-1"></div>
+    </div>
+  </main>
+
+  <script>
+    const ALL_ITEMS = ['A', 'B', 'C', 'D', 'E', 'F'];
+    function factorial(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+    function getPerms(arr, limit = 120) {
+      const res = [];
+      function dfs(cur, rem) {
+        if (res.length >= limit) return;
+        if (rem.length === 0) { res.push(cur.slice()); return; }
+        for (let i = 0; i < rem.length; i++) {
+          cur.push(rem[i]);
+          dfs(cur, rem.slice(0, i).concat(rem.slice(i + 1)));
+          cur.pop();
+        }
+      }
+      dfs([], arr);
+      return res;
+    }
+
+    const state = {
+      n: 5,
+      k: 2,
+      step: 3, // 1, 2, 3
+      outerOrder: [], // contains 'BUNDLE' and other letters
+      innerOrder: []  // letters inside bundle
+    };
+
+    function resetPlayground() {
+      const items = ALL_ITEMS.slice(0, state.n);
+      state.innerOrder = items.slice(0, state.k);
+      state.outerOrder = ['BUNDLE', ...items.slice(state.k)];
+    }
+
+    function render() {
+      const n = state.n;
+      const k = state.k;
+      const outerCount = n - k + 1;
+      const outerWays = factorial(outerCount);
+      const innerWays = factorial(k);
+      const totalWays = outerWays * innerWays;
+
+      document.getElementById('n-val').textContent = n;
+      document.getElementById('k-val').textContent = k;
+      document.getElementById('n-dec').disabled = n <= 3;
+      document.getElementById('n-inc').disabled = n >= 6;
+      document.getElementById('k-dec').disabled = k <= 2;
+      document.getElementById('k-inc').disabled = k >= n - 1;
+
+      document.getElementById('step1-sub').textContent = `剩 ${outerCount} 個大物件`;
+      document.getElementById('step2-sub').textContent = `${outerCount}! = ${outerWays} 種`;
+      document.getElementById('step3-sub').textContent = `再乘 ${k}! = ${innerWays} 種`;
+
+      [1, 2, 3].forEach(s => {
+        const btn = document.getElementById(`step-${s}`);
+        btn.className = state.step === s
+          ? 'text-left p-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-950 shadow-sm transition-all'
+          : 'text-left p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-amber-300 transition-all';
+      });
+
+      const bundleLetters = ALL_ITEMS.slice(0, k).join('、');
+      document.getElementById('bundle-summary').textContent = `${n} 物排一列，${bundleLetters} 相鄰`;
+
+      const formulaBox = document.getElementById('formula-box');
+      if (state.step === 1) {
+        formulaBox.innerHTML = `
+          <div class="text-xs text-amber-100 mb-1">Step 1：先把 ${bundleLetters} 裝進同一個袋子</div>
+          <div class="text-2xl font-extrabold">原本 ${n} 個物件 → 變成 <span class="text-yellow-200">${outerCount} 個</span>大物件</div>
+        `;
+        document.getElementById('step-explain').innerHTML = `<strong>為什麼要綁起來？</strong>因為題目規定 ${bundleLetters} 一定要黏在一起，所以我們用一條繩子把它們綁成「1 個大包裹」，加上剩下 ${n - k} 個物件，總共只要排 <strong>${outerCount} 個單位</strong>。`;
+      } else if (state.step === 2) {
+        formulaBox.innerHTML = `
+          <div class="text-xs text-amber-100 mb-1">Step 2：把大包裹和其他 ${n - k} 個物件排成一列</div>
+          <div class="text-2xl sm:text-3xl font-extrabold">${outerCount}! = <span class="text-yellow-200">${outerWays} 種</span>外部排法</div>
+        `;
+        document.getElementById('step-explain').innerHTML = `<strong>外部先排好：</strong>目前我們先不管袋子裡面誰在左、誰在右，先把這 ${outerCount} 個單位排好，共有 <strong>${outerCount}! = ${outerWays} 種</strong>位置安排。`;
+      } else {
+        formulaBox.innerHTML = `
+          <div class="text-xs text-amber-100 mb-1">Step 3：外部排法 × 袋內互換</div>
+          <div class="text-2xl sm:text-3xl font-extrabold">
+            ${outerCount}! × ${k}! = ${outerWays} × ${innerWays} = <span class="text-yellow-200">${totalWays} 種</span>
+          </div>
+        `;
+        document.getElementById('step-explain').innerHTML = `<strong>別忘了袋內也能換位子！</strong>每一種外部排法，袋子裡的 ${k} 個物件還可以自行排成 <strong>${k}! = ${innerWays}</strong> 種順序，依乘法原理相乘得 <strong>${totalWays} 種</strong>！`;
+      }
+
+      // Render Playground
+      const bundleIdx = state.outerOrder.indexOf('BUNDLE');
+      document.getElementById('move-bundle-left').disabled = bundleIdx <= 0;
+      document.getElementById('move-bundle-right').disabled = bundleIdx >= state.outerOrder.length - 1;
+
+      const stageEl = document.getElementById('playground-stage');
+      stageEl.innerHTML = state.outerOrder.map(item => {
+        if (item === 'BUNDLE') {
+          const innerHtml = state.innerOrder.map(ch => `
+            <span class="w-11 h-12 rounded-xl bg-amber-500 text-white font-extrabold text-lg flex items-center justify-center shadow-sm">${ch}</span>
+          `).join('');
+          return `
+            <div class="relative flex items-center gap-1.5 px-3 py-2.5 rounded-2xl border-2 border-dashed border-amber-500 bg-amber-50 shadow-sm">
+              <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-amber-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">綁成一體 (${k}!)</span>
+              ${innerHtml}
+            </div>
+          `;
+        } else {
+          return `
+            <div class="w-12 h-14 rounded-xl border-2 border-slate-300 bg-white text-slate-800 font-extrabold text-lg flex items-center justify-center shadow-sm">${item}</div>
+          `;
+        }
+      }).join('');
+
+      // Render Grouped Enumeration
+      const outerPerms = getPerms(['BUNDLE', ...ALL_ITEMS.slice(k, n)], 24);
+      const innerPerms = getPerms(ALL_ITEMS.slice(0, k), 24);
+
+      document.getElementById('enum-title').textContent =
+        `排法結構總覽：${outerWays} 種外部排法 × 每種展開 ${innerWays} 種袋內順序`;
+      document.getElementById('enum-subtitle').textContent =
+        outerWays > 24 ? '（數量較多，以下顯示前 24 組外部排法結構）' : '每一張卡片代表 1 種「外部排法」，裡面列出所有「袋內互換」的結果。';
+      document.getElementById('enum-badge').textContent = `共 ${totalWays} 種`;
+
+      const enumEl = document.getElementById('enum-grid');
+      enumEl.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">` +
+        outerPerms.map((op, idx) => {
+          const headerHtml = op.map(tok =>
+            tok === 'BUNDLE'
+              ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 border border-amber-400 text-amber-900 text-xs font-extrabold">[${ALL_ITEMS.slice(0, k).join('')}]</span>`
+              : `<span class="w-6 h-6 rounded-md bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold inline-flex items-center justify-center">${tok}</span>`
+          ).join('');
+
+          const expandedHtml = state.step === 3
+            ? innerPerms.map(ip => {
+                const str = op.map(tok => tok === 'BUNDLE' ? `<strong class="text-amber-700">${ip.join('')}</strong>` : tok).join('');
+                return `<span class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700">${str}</span>`;
+              }).join('')
+            : `<span class="text-xs text-slate-400">點選 Step 3 展開此組內的 ${innerWays} 種袋內順序</span>`;
+
+          return `
+            <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+              <div class="flex items-center justify-between pb-1.5 border-b border-slate-100">
+                <div class="flex items-center gap-1">
+                  <span class="text-[11px] font-bold text-slate-400 mr-1">#${idx + 1}</span>
+                  ${headerHtml}
+                </div>
+                <span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">× ${innerWays}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">${expandedHtml}</div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+    }
+
+    document.getElementById('n-dec').addEventListener('click', () => {
+      if (state.n > 3) { state.n--; if (state.k >= state.n) state.k = state.n - 1; resetPlayground(); render(); }
+    });
+    document.getElementById('n-inc').addEventListener('click', () => {
+      if (state.n < 6) { state.n++; resetPlayground(); render(); }
+    });
+    document.getElementById('k-dec').addEventListener('click', () => {
+      if (state.k > 2) { state.k--; resetPlayground(); render(); }
+    });
+    document.getElementById('k-inc').addEventListener('click', () => {
+      if (state.k < state.n - 1) { state.k++; resetPlayground(); render(); }
+    });
+    [1, 2, 3].forEach(s => {
+      document.getElementById(`step-${s}`).addEventListener('click', () => { state.step = s; render(); });
+    });
+
+    document.getElementById('move-bundle-left').addEventListener('click', () => {
+      const i = state.outerOrder.indexOf('BUNDLE');
+      if (i > 0) {
+        [state.outerOrder[i - 1], state.outerOrder[i]] = [state.outerOrder[i], state.outerOrder[i - 1]];
+        render();
+      }
+    });
+    document.getElementById('move-bundle-right').addEventListener('click', () => {
+      const i = state.outerOrder.indexOf('BUNDLE');
+      if (i < state.outerOrder.length - 1) {
+        [state.outerOrder[i + 1], state.outerOrder[i]] = [state.outerOrder[i], state.outerOrder[i + 1]];
+        render();
+      }
+    });
+    document.getElementById('rotate-inside').addEventListener('click', () => {
+      // Cycle or swap inside bundle
+      const first = state.innerOrder.shift();
+      state.innerOrder.push(first);
+      render();
+    });
+    document.getElementById('shuffle-outer').addEventListener('click', () => {
+      for (let i = state.outerOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.outerOrder[i], state.outerOrder[j]] = [state.outerOrder[j], state.outerOrder[i]];
+      }
+      render();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) window.lucide.createIcons();
+      resetPlayground();
+      render();
+    });
+  </script>
+</body>
+</html>
