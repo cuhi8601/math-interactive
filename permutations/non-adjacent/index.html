@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3. 有物品不能相鄰的直線排列｜高中數學互動教室</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body { font-family: 'Inter', 'Noto Sans TC', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .slot-btn { transition: all 0.18s ease; }
+    .slot-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">3</div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">有物品不能相鄰（分離）的直線排列</h1>
+          <p class="text-xs text-slate-500">用「插空隙法」直覺理解：先排其他人 → 數出 m+1 個空隙 → 再把不能相鄰的插進去</p>
+        </div>
+      </div>
+      <span class="text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-full">
+        口訣：不相鄰，插空隙！
+      </span>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left Controls -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-sky-50/70 rounded-xl p-3.5 border border-sky-200">
+            <div class="text-xs font-bold text-sky-800 mb-2">先排的其他物件數 (m)</div>
+            <div class="flex items-center justify-between">
+              <button id="m-dec" class="w-9 h-9 rounded-lg border border-sky-300 bg-white font-extrabold text-lg hover:bg-sky-100 disabled:opacity-40">−</button>
+              <div class="text-center">
+                <span id="m-val" class="text-2xl font-extrabold text-sky-700">3</span>
+                <span class="text-xs text-sky-700 block">位男生（先排好）</span>
+              </div>
+              <button id="m-inc" class="w-9 h-9 rounded-lg border border-sky-300 bg-white font-extrabold text-lg hover:bg-sky-100 disabled:opacity-40">+</button>
+            </div>
+          </div>
+
+          <div class="bg-rose-50/70 rounded-xl p-3.5 border border-rose-200">
+            <div class="text-xs font-bold text-rose-800 mb-2">不能相鄰的物件數 (k)</div>
+            <div class="flex items-center justify-between">
+              <button id="k-dec" class="w-9 h-9 rounded-lg border border-rose-300 bg-white font-extrabold text-lg hover:bg-rose-100 disabled:opacity-40">−</button>
+              <div class="text-center">
+                <span id="k-val" class="text-2xl font-extrabold text-rose-700">2</span>
+                <span class="text-xs text-rose-700 block">位女生（互不相鄰）</span>
+              </div>
+              <button id="k-inc" class="w-9 h-9 rounded-lg border border-rose-300 bg-white font-extrabold text-lg hover:bg-rose-100 disabled:opacity-40">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Step Teaching Flow -->
+        <div class="pt-3 border-t border-slate-100">
+          <div class="text-sm font-bold text-slate-800 mb-2.5">三步驟拆解「插空隙法」</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="step-1" class="text-left p-3 rounded-xl border-2 transition-all">
+              <div class="text-[11px] font-bold opacity-75">Step 1</div>
+              <div class="text-sm font-bold">先排其他物件</div>
+              <div id="step1-sub" class="text-xs mt-1 opacity-85"></div>
+            </button>
+            <button id="step-2" class="text-left p-3 rounded-xl border-2 transition-all">
+              <div class="text-[11px] font-bold opacity-75">Step 2</div>
+              <div class="text-sm font-bold">標出全部空隙</div>
+              <div id="step2-sub" class="text-xs mt-1 opacity-85"></div>
+            </button>
+            <button id="step-3" class="text-left p-3 rounded-xl border-2 transition-all">
+              <div class="text-[11px] font-bold opacity-75">Step 3</div>
+              <div class="text-sm font-bold">選空隙插入排列</div>
+              <div id="step3-sub" class="text-xs mt-1 opacity-85"></div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Formula Card -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-rose-600 to-pink-700 text-white rounded-2xl p-5 shadow-md flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">插空隙公式</span>
+            <span id="gap-summary" class="text-xs font-semibold bg-black/20 px-2.5 py-1 rounded-full"></span>
+          </div>
+          <div id="formula-box" class="bg-white/15 backdrop-blur-sm rounded-xl p-4 text-center border border-white/20"></div>
+        </div>
+        <div id="step-explain" class="mt-4 bg-black/20 rounded-xl p-3.5 text-sm leading-relaxed text-rose-50"></div>
+      </div>
+    </div>
+
+    <!-- Interactive Gap-Insertion Stage -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-rose-600"></i>
+            動手插空隙：點選發光的虛線空隙，把不能相鄰的女生放進去！
+          </h2>
+          <p id="stage-hint" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-random-gaps" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100">隨機插空</button>
+          <button id="btn-clear-gaps" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 text-xs font-bold hover:bg-slate-50">清空空隙</button>
+        </div>
+      </div>
+
+      <!-- Visual Lineup -->
+      <div id="gap-stage" class="min-h-[120px] bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-center gap-2"></div>
+
+      <!-- Impossible alert -->
+      <div id="impossible-banner" class="hidden bg-rose-50 border-2 border-rose-300 rounded-xl p-3.5 text-sm text-rose-900 font-semibold">
+        ⚠️ 空隙不夠用了！先排的物件只製造出 <span id="imp-gaps"></span> 個空隙，但有 <span id="imp-k"></span> 個物件不能相鄰，無論怎麼塞一定會撞在一起，所以方法數為 <strong>0 種</strong>！
+      </div>
+    </div>
+
+    <!-- Gap Selection Combinations Preview -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+        <div>
+          <h3 id="combos-title" class="text-base font-bold text-slate-900"></h3>
+          <p class="text-xs text-slate-500 mt-0.5">在固定男生順序的情況下，看看女生可以插進哪些空隙（每種空隙選法還可以再乘上男女生各自的內部順序）。</p>
+        </div>
+        <span id="combos-badge" class="text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-full"></span>
+      </div>
+      <div id="combos-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 max-h-[360px] overflow-y-auto custom-scroll pr-1"></div>
+    </div>
+  </main>
+
+  <script>
+    function factorial(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+    function perm(n, k) {
+      if (k > n) return 0;
+      let r = 1;
+      for (let i = 0; i < k; i++) r *= (n - i);
+      return r;
+    }
+    function comb(n, k) {
+      if (k > n || k < 0) return 0;
+      return Math.round(perm(n, k) / factorial(k));
+    }
+    function getGapCombinations(totalGaps, k) {
+      const res = [];
+      function dfs(start, cur) {
+        if (cur.length === k) { res.push(cur.slice()); return; }
+        for (let i = start; i < totalGaps; i++) {
+          cur.push(i);
+          dfs(i + 1, cur);
+          cur.pop();
+        }
+      }
+      dfs(0, []);
+      return res;
+    }
+
+    const state = {
+      m: 3, // other items (boys)
+      k: 2, // non-adjacent items (girls)
+      step: 3, // 1, 2, 3
+      chosenGaps: [0, 2] // ordered list of gap indices where girl 1, girl 2... are placed
+    };
+
+    function sanitizeGaps() {
+      const maxGaps = state.m + 1;
+      state.chosenGaps = state.chosenGaps.filter(g => g < maxGaps).slice(0, state.k);
+    }
+
+    function render() {
+      const m = state.m;
+      const k = state.k;
+      const gaps = m + 1;
+      const impossible = k > gaps;
+      const mFact = factorial(m);
+      const pGapsK = perm(gaps, k);
+      const cGapsK = comb(gaps, k);
+      const kFact = factorial(k);
+      const total = impossible ? 0 : mFact * pGapsK;
+
+      document.getElementById('m-val').textContent = m;
+      document.getElementById('k-val').textContent = k;
+      document.getElementById('m-dec').disabled = m <= 2;
+      document.getElementById('m-inc').disabled = m >= 5;
+      document.getElementById('k-dec').disabled = k <= 1;
+      document.getElementById('k-inc').disabled = k >= 5;
+
+      document.getElementById('step1-sub').textContent = `${m}! = ${mFact} 種`;
+      document.getElementById('step2-sub').textContent = `共 ${m} + 1 = ${gaps} 個空隙`;
+      document.getElementById('step3-sub').textContent = impossible ? '空隙不足 (0 種)' : `P(${gaps}, ${k}) = ${pGapsK} 種`;
+
+      [1, 2, 3].forEach(s => {
+        const btn = document.getElementById(`step-${s}`);
+        btn.className = state.step === s
+          ? 'text-left p-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-950 shadow-sm transition-all'
+          : 'text-left p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-rose-300 transition-all';
+      });
+
+      document.getElementById('gap-summary').textContent = `${m} 男先排 → ${gaps} 個空隙插 ${k} 女`;
+
+      const formulaBox = document.getElementById('formula-box');
+      if (impossible) {
+        formulaBox.innerHTML = `
+          <div class="text-xs text-rose-200 mb-1">空隙數 (${gaps}) ＜ 分離物數 (${k})</div>
+          <div class="text-3xl font-extrabold text-amber-300">0 種</div>
+        `;
+        document.getElementById('step-explain').innerHTML = `<strong>鴿籠原理直覺：</strong>${m} 位男生最多只能隔出 ${gaps} 個空隙，放不下 ${k} 位互不相鄰的女生，因此無解。`;
+      } else if (state.step === 1) {
+        formulaBox.innerHTML = `
+          <div class="text-xs text-rose-200 mb-1">Step 1：先把沒有相鄰限制的 ${m} 位男生排好</div>
+          <div class="text-2xl sm:text-3xl font-extrabold">${m}! = <span class="text-amber-300">${mFact} 種</span></div>
+        `;
+        document.getElementById('step-explain').innerHTML = `<strong>為什麼先排男生？</strong>把沒有規定限制的人先排成一列，當作「隔板」，就能把女生徹底分開！`;
+      } else if (state.step === 2) {
+        formulaBox.innerHTML = `
+          <div class="text-xs text-rose-200 mb-1">Step 2：數一數 ${m} 位男生製造出幾個空隙</div>
+          <div class="text-2xl sm:text-3xl font-extrabold">${m} + 1 = <span class="text-amber-300">${gaps} 個空隙</span></div>
+        `;
+        document.getElementById('step-explain').innerHTML = `<strong>最常忘記的地方：</strong>除了男生與男生之間有 ${m - 1} 個縫隙，<strong>最左邊與最右邊</strong>也可以站人，所以一共有 <strong>${gaps} 個空隙</strong>！`;
+      } else {
+        formulaBox.innerHTML = `
+          <div class="text-xs text-rose-200 mb-1">Step 3：先排男生 × 選空隙插女生</div>
+          <div class="text-2xl sm:text-3xl font-extrabold">
+            ${m}! × P(${gaps}, ${k}) = ${mFact} × ${pGapsK} = <span class="text-amber-300">${total} 種</span>
+          </div>
+          <div class="text-xs text-rose-100 mt-1">（也可寫成 ${m}! × C(${gaps}, ${k}) × ${k}! = ${mFact} × ${cGapsK} × ${kFact}）</div>
+        `;
+        document.getElementById('step-explain').innerHTML = `<strong>保證不相鄰的秘密：</strong>每個空隙「最多只插 1 位女生」，這樣任意兩位女生中間一定隔著至少 1 位男生，絕對不會相鄰！`;
+      }
+
+      // Impossible banner
+      document.getElementById('impossible-banner').classList.toggle('hidden', !impossible);
+      document.getElementById('imp-gaps').textContent = gaps;
+      document.getElementById('imp-k').textContent = k;
+
+      // Interactive Stage
+      const remainingToPlace = k - state.chosenGaps.length;
+      const hintEl = document.getElementById('stage-hint');
+      if (impossible) {
+        hintEl.textContent = '請增加男生人數 (m) 或減少女生人數 (k)，讓空隙數量足夠。';
+      } else if (state.step === 1) {
+        hintEl.textContent = '目前在 Step 1：先排好男生。點選 Step 2 或 Step 3 來開啟空隙！';
+      } else if (remainingToPlace > 0) {
+        hintEl.innerHTML = `還要放 <strong class="text-rose-600">${remainingToPlace} 位女生</strong>：請直接點選下方任一個空隙放入「女${state.chosenGaps.length + 1}」。`;
+      } else {
+        hintEl.innerHTML = `<span class="text-emerald-700 font-bold">✅ 完成！你看，所有女生之間都被男生隔開了！</span>（點選已放入的女生可取出重選）`;
+      }
+
+      const stageEl = document.getElementById('gap-stage');
+      let stageHtml = '';
+      for (let g = 0; g < gaps; g++) {
+        // Gap g
+        if (state.step >= 2) {
+          const girlIdx = state.chosenGaps.indexOf(g);
+          if (girlIdx !== -1) {
+            stageHtml += `
+              <button data-gap="${g}" class="slot-btn w-14 h-16 rounded-xl bg-rose-500 text-white border-2 border-rose-600 font-extrabold flex flex-col items-center justify-center shadow-md cursor-pointer">
+                <span class="text-base">女${girlIdx + 1}</span>
+                <span class="text-[10px] opacity-85">空隙${g + 1}</span>
+              </button>
+            `;
+          } else {
+            const canClick = !impossible && state.chosenGaps.length < k;
+            stageHtml += `
+              <button data-gap="${g}" ${canClick ? '' : 'disabled'}
+                class="slot-btn w-12 h-14 rounded-xl border-2 border-dashed ${canClick ? 'border-rose-400 bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer' : 'border-slate-300 bg-white text-slate-400 opacity-60 cursor-default'} font-bold text-xs flex flex-col items-center justify-center">
+                <span>空隙</span>
+                <span class="text-[11px] font-extrabold">#${g + 1}</span>
+              </button>
+            `;
+          }
+        }
+        // Boy g (after gap g, for g < m)
+        if (g < m) {
+          stageHtml += `
+            <div class="w-14 h-16 rounded-xl bg-sky-100 border-2 border-sky-400 text-sky-900 font-extrabold text-base flex flex-col items-center justify-center shadow-sm">
+              <span>男${g + 1}</span>
+              <span class="text-[10px] font-semibold text-sky-600">隔板</span>
+            </div>
+          `;
+        }
+      }
+      stageEl.innerHTML = stageHtml;
+
+      stageEl.querySelectorAll('button[data-gap]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const g = parseInt(btn.dataset.gap, 10);
+          const pos = state.chosenGaps.indexOf(g);
+          if (pos !== -1) {
+            state.chosenGaps.splice(pos, 1);
+          } else if (state.chosenGaps.length < state.k && !impossible) {
+            state.chosenGaps.push(g);
+            if (state.step < 3) state.step = 3;
+          }
+          render();
+        });
+      });
+
+      // Gap combinations grid
+      const combos = impossible ? [] : getGapCombinations(gaps, k);
+      document.getElementById('combos-title').textContent = impossible
+        ? '無合法的空隙選法'
+        : `空隙挑法一覽：從 ${gaps} 個空隙中挑出 ${k} 個（C(${gaps}, ${k}) = ${combos.length} 種挑法）`;
+      document.getElementById('combos-badge').textContent = impossible ? '0 種' : `每種挑法再 × ${m}! × ${k}!`;
+
+      const combosEl = document.getElementById('combos-grid');
+      if (impossible) {
+        combosEl.innerHTML = `<div class="col-span-full text-center py-6 text-slate-400 text-sm">空隙不足，無法插入。</div>`;
+      } else {
+        combosEl.innerHTML = combos.map((cSet, idx) => {
+          let row = '';
+          for (let g = 0; g < gaps; g++) {
+            if (cSet.includes(g)) {
+              row += `<span class="w-6 h-6 rounded-md bg-rose-500 text-white text-[11px] font-bold inline-flex items-center justify-center">女</span>`;
+            }
+            if (g < m) {
+              row += `<span class="w-6 h-6 rounded-md bg-sky-100 text-sky-800 border border-sky-300 text-[11px] font-bold inline-flex items-center justify-center">男</span>`;
+            }
+          }
+          return `
+            <button data-apply-combo="${cSet.join(',')}" class="text-left p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-rose-400 hover:bg-rose-50/40 transition-all flex items-center justify-between gap-2 cursor-pointer">
+              <span class="text-[11px] font-bold text-slate-400">#${idx + 1}</span>
+              <div class="flex items-center gap-1 flex-wrap justify-center">${row}</div>
+            </button>
+          `;
+        }).join('');
+
+        combosEl.querySelectorAll('button[data-apply-combo]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.chosenGaps = btn.dataset.applyCombo.split(',').map(Number);
+            state.step = 3;
+            render();
+          });
+        });
+      }
+    }
+
+    document.getElementById('m-dec').addEventListener('click', () => { if (state.m > 2) { state.m--; sanitizeGaps(); render(); } });
+    document.getElementById('m-inc').addEventListener('click', () => { if (state.m < 5) { state.m++; sanitizeGaps(); render(); } });
+    document.getElementById('k-dec').addEventListener('click', () => { if (state.k > 1) { state.k--; sanitizeGaps(); render(); } });
+    document.getElementById('k-inc').addEventListener('click', () => { if (state.k < 5) { state.k++; sanitizeGaps(); render(); } });
+    [1, 2, 3].forEach(s => {
+      document.getElementById(`step-${s}`).addEventListener('click', () => { state.step = s; render(); });
+    });
+    document.getElementById('btn-clear-gaps').addEventListener('click', () => { state.chosenGaps = []; render(); });
+    document.getElementById('btn-random-gaps').addEventListener('click', () => {
+      const gaps = state.m + 1;
+      if (state.k > gaps) return;
+      const arr = Array.from({ length: gaps }, (_, i) => i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      state.chosenGaps = arr.slice(0, state.k);
+      state.step = 3;
+      render();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) window.lucide.createIcons();
+      render();
+    });
+  </script>
+</body>
+</html>
