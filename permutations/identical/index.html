@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4. 有相同物的直線排列｜高中數學互動教室</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body { font-family: 'Inter', 'Noto Sans TC', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.25rem; line-height: 1.15; }
+    .math-frac-num { border-bottom: 2px solid currentColor; padding: 0 0.45rem 0.15rem; font-weight: 700; }
+    .math-frac-den { padding: 0.15rem 0.45rem 0; font-weight: 700; }
+    .tile-pop { transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.25s ease; }
+    .tile-pop:hover { transform: translateY(-2px); }
+    .sub-badge { transition: opacity 0.3s ease, transform 0.3s ease, width 0.3s ease; display: inline-block; }
+    .sub-hidden { opacity: 0; transform: scale(0.4); width: 0; overflow: hidden; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">4</div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">有相同物的直線排列</h1>
+          <p class="text-xs text-slate-500">透過「貼標籤 → 撕標籤 → 疊合分組」看懂為什麼要除以相同物的階乘</p>
+        </div>
+      </div>
+      <span class="text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-full">
+        口訣：先當全不同，再除重複階乘！
+      </span>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+        <div>
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5">
+            <h2 class="text-sm font-bold text-slate-800">1. 選擇要排列的物件（含相同物）</h2>
+            <span class="text-xs text-slate-500">支援 2~5 個字元</span>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <button data-preset="AAB" class="preset-btn px-3 py-1.5 rounded-lg text-sm font-bold border transition-all">AAB</button>
+            <button data-preset="AAAB" class="preset-btn px-3 py-1.5 rounded-lg text-sm font-bold border transition-all">AAAB</button>
+            <button data-preset="AABB" class="preset-btn px-3 py-1.5 rounded-lg text-sm font-bold border transition-all">AABB</button>
+            <button data-preset="AABC" class="preset-btn px-3 py-1.5 rounded-lg text-sm font-bold border transition-all">AABC</button>
+            <button data-preset="AABBC" class="preset-btn px-3 py-1.5 rounded-lg text-sm font-bold border transition-all">AABBC</button>
+            <div class="flex items-center gap-1.5 ml-auto">
+              <input id="custom-word-input" type="text" maxlength="5" placeholder="自訂如 ABB"
+                class="w-28 px-2.5 py-1.5 text-sm font-semibold uppercase border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button id="apply-custom-word" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-lg">套用</button>
+            </div>
+          </div>
+          <p id="custom-word-error" class="text-xs text-rose-600 mt-1.5 hidden"></p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <h2 class="text-sm font-bold text-slate-800 mb-2.5">2. 三步驟看懂「為什麼要除以階乘」</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="stage-btn-1" class="text-left p-3 rounded-xl border-2 transition-all">
+              <div class="text-xs font-bold opacity-75">Step 1</div>
+              <div class="font-bold text-sm">貼上編號標籤</div>
+              <div class="text-xs mt-1 opacity-85">假設全不同，共 <span class="stage-total-nfact font-bold"></span> 種</div>
+            </button>
+            <button id="stage-btn-2" class="text-left p-3 rounded-xl border-2 transition-all">
+              <div class="text-xs font-bold opacity-75">Step 2</div>
+              <div class="font-bold text-sm">撕掉編號標籤</div>
+              <div class="text-xs mt-1 opacity-85">相同字母長一樣，出現重複</div>
+            </button>
+            <button id="stage-btn-3" class="text-left p-3 rounded-xl border-2 transition-all">
+              <div class="text-xs font-bold opacity-75">Step 3</div>
+              <div class="font-bold text-sm">相同結果疊合分組</div>
+              <div class="text-xs mt-1 opacity-85">每 <span class="stage-dup-factor font-bold"></span> 個算 1 種 → 除法！</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-2xl p-5 shadow-md flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">核心公式拆解</span>
+            <span id="identical-summary-badge" class="text-xs font-semibold bg-black/20 px-2.5 py-1 rounded-full"></span>
+          </div>
+          <div id="identical-formula-box" class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center my-2 border border-white/15"></div>
+        </div>
+        <div id="identical-stage-explain" class="mt-3 bg-black/20 rounded-xl p-3.5 text-sm leading-relaxed text-indigo-50"></div>
+      </div>
+    </div>
+
+    <!-- Interactive Swap Sandbox -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <i data-lucide="arrow-left-right" class="w-4 h-4 text-amber-600"></i>
+            動手試試看：點兩張牌互換位置，觀察「貼標籤 vs 撕標籤」的差別！
+          </h3>
+          <p id="swap-feedback" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+          <input id="sandbox-toggle-sub" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
+          <span class="text-xs font-bold text-slate-700">顯示編號標籤（假設不同）</span>
+        </label>
+      </div>
+      <div id="swap-sandbox-tiles" class="flex flex-wrap items-center gap-3 py-1"></div>
+    </div>
+
+    <!-- Main Board -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+        <div>
+          <h3 id="perm-board-title" class="text-base font-bold text-slate-900"></h3>
+          <p id="perm-board-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="stage-prev-btn" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">← 上一步</button>
+          <button id="stage-next-btn" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 disabled:opacity-40">下一步 →</button>
+        </div>
+      </div>
+      <div id="perm-board-content" class="max-h-[500px] overflow-y-auto custom-scroll pr-1"></div>
+    </div>
+  </main>
+
+  <script>
+    function factorial(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+    const PALETTE = [
+      { bg: 'bg-indigo-100', border: 'border-indigo-400', text: 'text-indigo-800', shades: ['bg-indigo-200', 'bg-indigo-100', 'bg-blue-100', 'bg-violet-100', 'bg-sky-100'] },
+      { bg: 'bg-rose-100', border: 'border-rose-400', text: 'text-rose-800', shades: ['bg-rose-200', 'bg-pink-100', 'bg-red-100', 'bg-fuchsia-100', 'bg-orange-100'] },
+      { bg: 'bg-emerald-100', border: 'border-emerald-400', text: 'text-emerald-800', shades: ['bg-emerald-200', 'bg-teal-100', 'bg-green-100', 'bg-lime-100', 'bg-cyan-100'] },
+      { bg: 'bg-amber-100', border: 'border-amber-400', text: 'text-amber-800', shades: ['bg-amber-200', 'bg-yellow-100', 'bg-orange-100', 'bg-amber-100', 'bg-yellow-200'] },
+      { bg: 'bg-purple-100', border: 'border-purple-400', text: 'text-purple-800', shades: ['bg-purple-200', 'bg-fuchsia-100', 'bg-violet-100', 'bg-pink-100', 'bg-indigo-100'] }
+    ];
+    function getStyleMap(chars) {
+      const uniq = []; chars.forEach(c => { if (!uniq.includes(c)) uniq.push(c); });
+      const m = {}; uniq.forEach((c, i) => { m[c] = PALETTE[i % PALETTE.length]; }); return m;
+    }
+    function buildTokens(word) {
+      const cnt = {};
+      return word.split('').map((ch, id) => { cnt[ch] = (cnt[ch] || 0) + 1; return { ch, sub: cnt[ch], id }; });
+    }
+    function getAllPerms(arr) {
+      if (arr.length <= 1) return [arr.slice()];
+      const out = [];
+      for (let i = 0; i < arr.length; i++) {
+        const sub = getAllPerms(arr.slice(0, i).concat(arr.slice(i + 1)));
+        for (let j = 0; j < sub.length; j++) out.push([arr[i]].concat(sub[j]));
+      }
+      return out;
+    }
+
+    const state = {
+      word: 'AAB',
+      stage: 1,
+      selectedGroupKey: null,
+      sandboxTokens: [],
+      sandboxShowSub: true,
+      sandboxSelectedIdx: null,
+      sandboxMsg: '點選任意兩張字卡進行交換，特別試試交換兩個「相同字母」。'
+    };
+
+    function initWord(word) {
+      state.word = word;
+      state.sandboxTokens = buildTokens(word);
+      state.sandboxSelectedIdx = null;
+      state.selectedGroupKey = null;
+      state.sandboxMsg = '點選任意兩張字卡進行交換，特別試試交換兩個「相同字母」。';
+      render();
+    }
+
+    function renderTokenHtml(tok, styleMap, showSub) {
+      const st = styleMap[tok.ch];
+      const bg = showSub ? st.shades[(tok.sub - 1) % st.shades.length] : st.bg;
+      return `<span class="inline-flex items-center justify-center w-7 h-8 text-xs rounded-lg border ${st.border} ${bg} ${st.text} font-extrabold select-none shadow-sm"><span>${tok.ch}</span><sub class="sub-badge text-[0.65em] font-bold ml-0.5 ${showSub ? '' : 'sub-hidden'}">${tok.sub}</sub></span>`;
+    }
+
+    function render() {
+      const word = state.word;
+      const n = word.length;
+      const counts = {}; for (const c of word) counts[c] = (counts[c] || 0) + 1;
+      const tokens = buildTokens(word);
+      const styleMap = getStyleMap(word.split(''));
+
+      const totalFact = factorial(n);
+      let dupFactor = 1;
+      const dupParts = [];
+      const dupDesc = [];
+      Object.entries(counts).forEach(([ch, cnt]) => {
+        if (cnt > 1) { dupFactor *= factorial(cnt); dupParts.push(`${cnt}!`); dupDesc.push(`${cnt}個${ch}`); }
+      });
+      const uniqueCount = totalFact / dupFactor;
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.className = btn.dataset.preset === word
+          ? 'preset-btn px-3 py-1.5 rounded-lg text-sm font-bold border-2 border-indigo-600 bg-indigo-50 text-indigo-700'
+          : 'preset-btn px-3 py-1.5 rounded-lg text-sm font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
+      });
+      document.querySelectorAll('.stage-total-nfact').forEach(el => el.textContent = totalFact);
+      document.querySelectorAll('.stage-dup-factor').forEach(el => el.textContent = dupFactor);
+
+      [1, 2, 3].forEach(s => {
+        document.getElementById(`stage-btn-${s}`).className = state.stage === s
+          ? 'text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 shadow-sm transition-all'
+          : 'text-left p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-indigo-300 transition-all';
+      });
+      document.getElementById('stage-prev-btn').disabled = state.stage === 1;
+      document.getElementById('stage-next-btn').disabled = state.stage === 3;
+
+      document.getElementById('identical-summary-badge').textContent = dupDesc.length ? `共 ${n} 物（含 ${dupDesc.join('、')}）` : `共 ${n} 物（全相異）`;
+      const denHtml = dupParts.length ? dupParts.join(' × ') : '1';
+      const fBox = document.getElementById('identical-formula-box');
+      const eBox = document.getElementById('identical-stage-explain');
+
+      if (state.stage === 1) {
+        fBox.innerHTML = `<div class="text-xs text-indigo-200 mb-1">Step 1：假設全部都不同（貼編號標籤）</div><div class="text-2xl sm:text-3xl font-extrabold">${n}! = <span class="text-amber-300">${totalFact}</span> 種</div>`;
+        eBox.innerHTML = `<strong>直覺觀察：</strong>先幫相同的字母貼上小編號（如 A₁、A₂），這樣 ${n} 個物件全部都不一樣，共有 <strong>${n}! = ${totalFact}</strong> 種排法。`;
+      } else if (state.stage === 2) {
+        fBox.innerHTML = `<div class="text-xs text-indigo-200 mb-1">Step 2：撕掉編號標籤後出現重複</div><div class="text-xl sm:text-2xl font-extrabold">每 <span class="text-amber-300">${denHtml} = ${dupFactor}</span> 種都長得一模一樣</div>`;
+        eBox.innerHTML = dupParts.length
+          ? `<strong>發現問題：</strong>把小編號擦掉後，因為 ${dupDesc.join('、')} 彼此交換位置看不出差別，每種真正不同的排法都被重複算了 <strong>${denHtml} = ${dupFactor} 次</strong>。`
+          : `<strong>觀察：</strong>這個例子沒有相同物，撕掉標籤後每張卡片都還是不同。`;
+      } else {
+        fBox.innerHTML = `
+          <div class="text-xs text-indigo-200 mb-1">Step 3：把重複的疊合分組（做除法）</div>
+          <div class="text-2xl sm:text-3xl font-extrabold flex items-center justify-center flex-wrap gap-1">
+            <span class="math-frac"><span class="math-frac-num">${n}!</span><span class="math-frac-den text-amber-300">${denHtml}</span></span>
+            <span>=</span>
+            <span class="math-frac"><span class="math-frac-num">${totalFact}</span><span class="math-frac-den text-amber-300">${dupFactor}</span></span>
+            <span>=</span>
+            <span class="text-emerald-300">${uniqueCount} 種</span>
+          </div>`;
+        eBox.innerHTML = `<strong>為什麼用「除」不用「減」？</strong>因為「每一種」排法都剛好分裂出 <strong>${dupFactor}</strong> 個相同分身，每 ${dupFactor} 張綁成 1 組，總組數就是 <strong>${totalFact} ÷ ${dupFactor} = ${uniqueCount} 組</strong>！`;
+      }
+
+      // Sandbox
+      document.getElementById('sandbox-toggle-sub').checked = state.sandboxShowSub;
+      document.getElementById('swap-feedback').innerHTML = state.sandboxMsg;
+      const sbEl = document.getElementById('swap-sandbox-tiles');
+      sbEl.innerHTML = state.sandboxTokens.map((tok, idx) => {
+        const st = styleMap[tok.ch];
+        const bg = state.sandboxShowSub ? st.shades[(tok.sub - 1) % st.shades.length] : st.bg;
+        const ring = state.sandboxSelectedIdx === idx ? 'ring-4 ring-amber-400 scale-105' : 'hover:scale-105';
+        return `<button data-sb="${idx}" class="tile-pop w-14 h-16 rounded-xl border-2 ${st.border} ${bg} ${st.text} font-extrabold text-xl flex items-center justify-center shadow-sm cursor-pointer ${ring}"><span>${tok.ch}</span><sub class="sub-badge text-xs font-bold ml-0.5 ${state.sandboxShowSub ? '' : 'sub-hidden'}">${tok.sub}</sub></button>`;
+      }).join('');
+      sbEl.querySelectorAll('button[data-sb]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.sb, 10);
+          if (state.sandboxSelectedIdx === null) {
+            state.sandboxSelectedIdx = idx;
+            state.sandboxMsg = `已選取第 ${idx + 1} 張牌，請再點另一張牌交換。`;
+          } else if (state.sandboxSelectedIdx === idx) {
+            state.sandboxSelectedIdx = null;
+            state.sandboxMsg = '已取消選取。';
+          } else {
+            const i = state.sandboxSelectedIdx;
+            const t1 = state.sandboxTokens[i], t2 = state.sandboxTokens[idx];
+            state.sandboxTokens[i] = t2; state.sandboxTokens[idx] = t1;
+            state.sandboxSelectedIdx = null;
+            if (t1.ch === t2.ch) {
+              state.sandboxMsg = state.sandboxShowSub
+                ? `<span class="text-indigo-700 font-bold">交換了 ${t1.ch}<sub>${t1.sub}</sub> 與 ${t2.ch}<sub>${t2.sub}</sub>！</span> 貼著標籤時看起來不同，試著取消勾選右邊「顯示編號標籤」再換一次！`
+                : `<span class="text-rose-600 font-bold">交換了兩個相同的 ${t1.ch}，結果看起來完全沒變！</span> 這就是為什麼要把相同物內部互換除掉！`;
+            } else {
+              state.sandboxMsg = `<span class="text-emerald-700 font-bold">交換了不同字母 ${t1.ch} 與 ${t2.ch}</span>，確實產生了新的排法。`;
+            }
+          }
+          render();
+        });
+      });
+
+      // Board
+      const allPerms = getAllPerms(tokens);
+      const bTitle = document.getElementById('perm-board-title');
+      const bSub = document.getElementById('perm-board-subtitle');
+      const bContent = document.getElementById('perm-board-content');
+
+      if (state.stage === 1 || state.stage === 2) {
+        const showSub = state.stage === 1;
+        bTitle.textContent = showSub ? `Step 1：假設全部相異，共列出 ${totalFact} 種排列` : `Step 2：撕掉編號標籤後，這 ${totalFact} 張卡片出現重複`;
+        bSub.textContent = showSub ? '相同字母貼上不同編號（如 A₁、A₂）時，會被當成不同排法。' : `每種長相都剛好出現了 ${dupFactor} 次！點「下一步」把它們疊合分組。`;
+        bContent.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">` +
+          allPerms.map((p, i) => `<div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 justify-center"><span class="text-[10px] font-bold text-slate-400 mr-1">#${i + 1}</span>${p.map(t => renderTokenHtml(t, styleMap, showSub)).join('')}</div>`).join('') + `</div>`;
+      } else {
+        const groups = new Map();
+        allPerms.forEach(p => { const k = p.map(t => t.ch).join(''); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); });
+        bTitle.textContent = `Step 3：相同結果合併分組 → 共 ${uniqueCount} 組（每組 ${dupFactor} 合 1）`;
+        bSub.textContent = '點選任一組可高亮度檢視組內由「相同物互換」產生的重複排法。';
+        bContent.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">` +
+          Array.from(groups.entries()).map(([key, list], gIdx) => {
+            const isSel = state.selectedGroupKey === key;
+            const rep = list[0].map(t => renderTokenHtml(t, styleMap, false)).join('');
+            const mem = list.map(p => `<span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">${p.map(t => `${t.ch}<sub>${t.sub}</sub>`).join('')}</span>`).join('');
+            return `
+              <div data-gk="${key}" class="group-card cursor-pointer rounded-2xl border-2 p-3.5 transition-all ${isSel ? 'border-indigo-500 ring-2 ring-indigo-200 bg-indigo-50/40' : 'border-slate-200 bg-white hover:border-indigo-300'}">
+                <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-slate-100">
+                  <div class="flex items-center gap-1.5"><span class="text-xs font-extrabold text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded-full">第 ${gIdx + 1} 種</span><div class="flex items-center gap-1">${rep}</div></div>
+                  <span class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">${list.length} 合 1</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">${mem}</div>
+              </div>`;
+          }).join('') + `</div>`;
+        bContent.querySelectorAll('.group-card').forEach(c => c.addEventListener('click', () => {
+          state.selectedGroupKey = state.selectedGroupKey === c.dataset.gk ? null : c.dataset.gk; render();
+        }));
+      }
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => { document.getElementById('custom-word-error').classList.add('hidden'); initWord(b.dataset.preset); }));
+    document.getElementById('apply-custom-word').addEventListener('click', () => {
+      const raw = document.getElementById('custom-word-input').value.trim().toUpperCase().replace(/[^A-Z]/g, '');
+      const err = document.getElementById('custom-word-error');
+      if (raw.length < 2 || raw.length > 5) { err.textContent = '請輸入 2 到 5 個英文字母。'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden'); document.getElementById('custom-word-input').value = raw; initWord(raw);
+    });
+    [1, 2, 3].forEach(s => document.getElementById(`stage-btn-${s}`).addEventListener('click', () => { state.stage = s; render(); }));
+    document.getElementById('stage-prev-btn').addEventListener('click', () => { if (state.stage > 1) { state.stage--; render(); } });
+    document.getElementById('stage-next-btn').addEventListener('click', () => { if (state.stage < 3) { state.stage++; render(); } });
+    document.getElementById('sandbox-toggle-sub').addEventListener('change', e => {
+      state.sandboxShowSub = e.target.checked;
+      state.sandboxMsg = state.sandboxShowSub ? '已貼上編號標籤：交換相同字母時編號會對調。' : '已撕掉編號標籤：試試交換兩個相同字母看看！';
+      render();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => { if (window.lucide) window.lucide.createIcons(); initWord('AAB'); });
+  </script>
+</body>
+</html>
